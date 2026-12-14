@@ -56,6 +56,9 @@ class Cn2An(object):
                 "full_angle_to_half_angle"
             ])
 
+            # 「○」（U+25CB）常被误输入或 OCR 成「〇」（U+3007）的位置，如：二○二六
+            inputs = inputs.replace("○", "〇")
+
             if mode == "direct":
                 return self.__direct_convert_to_string(inputs)
 

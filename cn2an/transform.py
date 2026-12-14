@@ -25,9 +25,13 @@ class Transform(object):
             "辆|台|匹|头|位|亩|小时|分钟|秒|天|半"
         )
         self.half_pattern = re.compile(f"半(?={self.measure_words})")
+        # 「○」仅在与其他中文数字相邻时视为「〇」（如：二○二六），
+        # 单独出现的「○」（项目符号、张○○ 这类隐名）保持不变
+        self.white_circle_pattern = re.compile(f"(?<=[{self.all_num}])○+|○+(?=[{self.all_num}])")
 
     def transform(self, inputs: str, method: str = "cn2an", direct: bool = False) -> str:
         if method == "cn2an":
+            inputs = self.white_circle_pattern.sub(lambda x: "〇" * len(x.group()), inputs)
             if direct:
                 return self.direct_cn_pattern.sub(
                     lambda x: self.__sub_util(x.group(), "cn2an", "direct"), inputs)
