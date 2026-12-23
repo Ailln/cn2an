@@ -163,7 +163,8 @@ class An2Cn(object):
 
         output_an = output_an.replace("零零", "零").replace("零万", "万").replace("零亿", "亿").replace("亿万", "亿") \
             .strip("零")
-        output_an = re.sub(r"([万亿])零([一二三四五六七八九壹贰叁肆伍陆柒捌玖][千仟])", r"\1\2", output_an)
+        # 「亿」后面没有「万」时，「零」要保留，比如 100001116 => 一亿零一千一百一十六
+        output_an = re.sub(r"(万|亿(?=零.*万))零([一二三四五六七八九壹贰叁肆伍陆柒捌玖][千仟])", r"\1\2", output_an)
 
         # 解决「一十几」问题
         if output_an[:2] in ["一十"]:
