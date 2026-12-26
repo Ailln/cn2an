@@ -240,6 +240,33 @@ class Cn2anTest(unittest.TestCase):
             else:
                 raise Exception(f'ValueError not raised: {error_smart_item}')
 
+    def test_smart_chinese_minus_with_arabic_digits(self) -> None:
+        for text, expected in [
+            ("负12", -12),
+            ("负3.5", -3.5),
+            ("负1.2万", -12000),
+            ("負１．２萬", -12000),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(self.ca.cn2an(text, "smart"), expected)
+        self.assertEqual(repr(self.ca.cn2an("负0", "smart")), "-0.0")
+
+    def test_smart_other_sign_forms_are_unchanged(self) -> None:
+        for text, expected in [
+            ("1.2万", 12000),
+            ("-1.2万", -12000),
+            ("负十二点五", -12.5),
+            ("负12点5", -12.5),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(self.ca.cn2an(text, "smart"), expected)
+
+    def test_smart_rejects_two_minus_signs(self) -> None:
+        for text in ("负-12", "負－１．２萬"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    self.ca.cn2an(text, "smart")
+
 
 if __name__ == '__main__':
     unittest.main()
