@@ -189,6 +189,8 @@ class Cn2An(object):
             sign = -1
             if not check_data:
                 raise ValueError("输入数据为空！")
+            if check_data.startswith("-"):
+                raise ValueError(f"不符合格式的数据：负{check_data}")
         else:
             sign = 1
 
@@ -216,7 +218,7 @@ class Cn2An(object):
                             output = int(Decimal(integer_data[:-1]) * UNIT_CN2AN[integer_data[-1]])
                         else:
                             output = float(integer_data)
-                        return 0, output, None, None
+                        return 0, sign * output, None, None
 
                 integer_data = re.sub(r"\d+", lambda x: self.__smart_number_convert(x.group()), integer_data)
                 mode = "normal"
