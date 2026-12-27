@@ -23,7 +23,9 @@ class Cn2An(object):
         self.pattern_dict = self.__get_pattern()
         self.ac = An2Cn()
         self.mode_list = ["strict", "normal", "smart", "direct"]
-        self.yjf_pattern = re.compile(fr"^.*?[元圆][{self.all_num}]角([{self.all_num}]分)?$")
+        self.yjf_pattern = re.compile(
+            fr"(负?)(?:(.+?)[元圆])?(?:([{self.all_num}])角(?:([{self.all_num}])分)?|零?([{self.all_num}])分)"
+        )
         self.pattern1 = re.compile(fr"^-?\d+(\.\d+)?[{self.all_unit}]?$")
         self.ptn_all_num = re.compile(f"^[{self.all_num}]+$")
         # "十?" is for special case "十一万三"
@@ -149,6 +151,12 @@ class Cn2An(object):
         return integer_data
 
     def __check_input_data_is_valid(self, check_data: str, mode: str) -> (int, str, str, bool):
+        # 人民币大写可省略零元或零角，如“肆角叁分”、“壹元零壹分”和“壹分”。
+        result = self.yjf_pattern.fullmatch(check_data)
+        if result:
+            prefix, yuan, jiao, fen, fen_only = result.groups()
+            check_data = f"{prefix}{yuan or '零'}点{jiao or '零'}{fen or fen_only or ''}"
+
         # 去除 元整、圆整、元正、圆正
         stop_words = ["元整", "圆整", "元正", "圆正"]
         for word in stop_words:
@@ -167,11 +175,6 @@ class Cn2An(object):
 
         if not check_data:
             raise ValueError("输入数据为空！")
-
-        # 处理元角分
-        result = self.yjf_pattern.search(check_data)
-        if result:
-            check_data = check_data.replace("元", "点").replace("圆", "点").replace("角", "").replace("分", "")
 
         # 处理特殊问法：一千零十一 一万零百一十一
         if "零十" in check_data:
