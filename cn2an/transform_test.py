@@ -47,6 +47,21 @@ class TransformTest(unittest.TestCase):
 
         self.t = Transform()
 
+    def test_celsius(self) -> None:
+        for source, expected in [
+            ("室温为23.5℃", "室温为二十三点五摄氏度"),
+            ("-3℃", "零下三摄氏度"),
+            ("-3.5℃", "零下三点五摄氏度"),
+            ("最低-0.5℃，最高12.05℃", "最低零下零点五摄氏度，最高十二点零五摄氏度"),
+        ]:
+            with self.subTest(source=source):
+                self.assertEqual(self.t.transform(source, "an2cn"), expected)
+                self.assertEqual(self.t.transform(expected, "cn2an"), source)
+
+        self.assertEqual(self.t.transform("3-5℃", "an2cn"), "三-五摄氏度")
+        self.assertEqual(self.t.transform("3.5-5.5℃", "an2cn"), "三点五-五点五摄氏度")
+        self.assertEqual(self.t.transform("-3.50℃", "an2cn", direct=True), "负三点五零℃")
+
     def test_transform(self) -> None:
         for strict_item in self.strict_data_dict.keys():
             self.assertEqual(self.t.transform(strict_item, "an2cn"), self.strict_data_dict[strict_item])

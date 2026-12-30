@@ -73,7 +73,7 @@ class Transform(object):
             inputs = re.sub(r"-?(\d+\.)?\d+%",
                             lambda x: self.__sub_util(x.group(), "an2cn", "percent"), inputs)
             # celsius
-            inputs = re.sub(r"\d+℃",
+            inputs = re.sub(r"(?<!\d)-?\d+(?:\.\d+)?℃",
                             lambda x: self.__sub_util(x.group(), "an2cn", "celsius"), inputs)
             # number
             output = re.sub(r"-?(\d+\.)?\d+",
@@ -123,7 +123,7 @@ class Transform(object):
                         numerator, denominator = frac_result.split("/")
                         return f"{denominator}分之{numerator}"
                     elif sub_mode == "celsius":
-                        return self.an2cn(inputs[:-1], "low") + "摄氏度"
+                        return self.an2cn(inputs[:-1], "low").replace("负", "零下", 1) + "摄氏度"
                     elif sub_mode == "percent":
                         return "百分之" + self.an2cn(inputs[:-1], "low")
                     elif sub_mode == "range":
