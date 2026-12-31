@@ -213,7 +213,8 @@ class Cn2An(object):
                 if result1:
                     if result1.group() == integer_data:
                         if integer_data[-1] in UNIT_CN2AN.keys():
-                            output = int(Decimal(integer_data[:-1]) * UNIT_CN2AN[integer_data[-1]])
+                            scaled = Decimal(integer_data[:-1]) * UNIT_CN2AN[integer_data[-1]]
+                            output = int(scaled) if scaled == scaled.to_integral_value() else float(scaled)
                         else:
                             output = float(integer_data)
                         return 0, output, None, None
