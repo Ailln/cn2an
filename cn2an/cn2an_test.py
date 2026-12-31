@@ -199,6 +199,12 @@ class Cn2anTest(unittest.TestCase):
 
         self.ca = Cn2An()
 
+    def test_smart_fractional_unit_products(self) -> None:
+        self.assertEqual(self.ca.cn2an("0.00001万", "smart"), 0.1)
+        self.assertEqual(self.ca.cn2an("-1.001百", "smart"), -100.1)
+        self.assertEqual(self.ca.cn2an("0.000000011亿", "smart"), 1.1)
+        self.assertIsInstance(self.ca.cn2an("16.4亿", "smart"), int)
+
     def test_cn2an(self) -> None:
         for strict_item in self.strict_data_dict.keys():
             self.assertEqual(self.ca.cn2an(strict_item, "strict"),
